@@ -11,4 +11,4 @@ dbLoadRecords("$(CALC)/db/userStringSeqs10.db","P=$(PREFIX)")
 
 #- editSseq - edit any sseq or seq record
 dbLoadRecords("$(CALC)/db/editSseq.db", "P=$(PREFIX),Q=$(INSTANCE)")
-doAfterIocInit("seq &editSseq, 'P=$(PREFIX),Q=$(INSTANCE)'")
+afterIocRunning("seq &editSseq, 'P=$(PREFIX),Q=$(INSTANCE)'")
