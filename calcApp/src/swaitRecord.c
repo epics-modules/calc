@@ -168,21 +168,19 @@ epicsExportAddress(rset, swaitRSET);
 /* Create DSET for "soft channel" to allow for IO Event (this is to implement
    the feature of processing the record when an input changes) */
 
-STATIC long get_ioint_info(int cmd, swaitRecord *pwait, IOSCANPVT *ppvt);
-typedef struct {
-        long            number;
-        DEVSUPFUN       dev_report;
-        DEVSUPFUN       init_dev;
-        DEVSUPFUN       dev_init_record;
-        DEVSUPFUN       get_ioint_info;
-        DEVSUPFUN       read_event;
-} WAIT_IO_EVENT;
-WAIT_IO_EVENT devSWaitIoEvent = {
-        5,
-        NULL,
-        NULL,
-        NULL,
-        (DEVSUPFUN)get_ioint_info,
+STATIC long get_ioint_info(int cmd, struct dbCommon *pcommon, IOSCANPVT *ppvt);
+typedef struct swaitIoEventDSET {
+        dset            common;
+        long            (*read_event)(swaitRecord *precord);
+} swaitIoEventDSET;
+swaitIoEventDSET devSWaitIoEvent = {
+        {
+                5,
+                NULL,
+                NULL,
+                NULL,
+                get_ioint_info
+        },
         NULL
 };
 epicsExportAddress(dset, devSWaitIoEvent);
@@ -224,8 +222,9 @@ typedef struct recDynLinkPvt {
 } recDynLinkPvt;
 
 
-STATIC long get_ioint_info(int cmd, swaitRecord *pwait, IOSCANPVT *ppvt)
+STATIC long get_ioint_info(int cmd, struct dbCommon *pcommon, IOSCANPVT *ppvt)
 {
+    swaitRecord *pwait = (swaitRecord *) pcommon;
     *ppvt = (((struct cbStruct *)pwait->cbst)->ioscanpvt);
     return(0);
 }

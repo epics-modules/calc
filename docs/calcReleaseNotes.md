@@ -13,6 +13,10 @@ nav_order: 2
 - TOC
 {:toc}
 
+## Release 3-7-6
+
+- Device support entry tables now use the typed `dset` layout (built with `USE_TYPED_DSET`), removing the `DEVSUPFUN` casts required to compile on strict C toolchains. Affects the scalcout, acalcout, and swait device support. The module remains compatible with EPICS Base 3.15.x and later.
+
 ## Release 3-7-5
 
 - All autoconverted op files updated

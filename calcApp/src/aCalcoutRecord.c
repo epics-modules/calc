@@ -104,12 +104,8 @@ rset acalcoutRSET={
 };
 
 typedef struct acalcoutDSET {
-    long       number;
-    DEVSUPFUN  dev_report;
-    DEVSUPFUN  init;
-    DEVSUPFUN  init_record;
-    DEVSUPFUN  get_ioint_info;
-    DEVSUPFUN  write;
+    dset       common;
+    long       (*write)(acalcoutRecord *precord);
 } acalcoutDSET;
 
 epicsExportAddress(rset, acalcoutRSET);
@@ -150,8 +146,6 @@ static long doCalc(acalcoutRecord *pcalc);
 static void acalcPerformTask(void *parm);
 volatile int aCalcoutRecordDebug = 0;
 epicsExportAddress(int, aCalcoutRecordDebug);
-
-typedef long(*typed_devsupfun_t)(void*);
 
 #define MAX_FIELDS 12
 #define ARRAY_MAX_FIELDS 12
@@ -197,7 +191,7 @@ static long init_record(dbCommon *precord, int pass)
 		return(S_dev_noDSET);
 	}
 	/* must have write defined */
-	if ((pacalcoutDSET->number < 5) || (pacalcoutDSET->write == NULL)) {
+	if ((pacalcoutDSET->common.number < 5) || (pacalcoutDSET->write == NULL)) {
 		recGblRecordError(S_dev_missingSup,(void *)pcalc,"acalcout:init_record");
 		return(S_dev_missingSup);
 	}
@@ -270,8 +264,8 @@ static long init_record(dbCommon *precord, int pass)
 		prpvt->wd_id_1_LOCK = 1;
 	}
 
-	if (pacalcoutDSET->init_record ) {
-		return ((typed_devsupfun_t)pacalcoutDSET->init_record)(pcalc);
+	if (pacalcoutDSET->common.init_record ) {
+		return pacalcoutDSET->common.init_record((struct dbCommon *)pcalc);
 	}
 	return(0);
 }
@@ -1223,7 +1217,7 @@ static long writeValue(acalcoutRecord *pcalc)
     }
 	if (aCalcoutRecordDebug >= 10)
 		printf("acalcoutRecord(%s):writeValue:calling device support\n", pcalc->name);
-	return ((typed_devsupfun_t)pacalcoutDSET->write)(pcalc);
+	return pacalcoutDSET->write(pcalc);
 }
 
 /************************************************************/

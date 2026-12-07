@@ -43,20 +43,19 @@
 #include	<dbCa.h>
 
 static long write_scalcout(scalcoutRecord *pscalcout);
-struct {
-	long		number;
-	DEVSUPFUN	report;
-	DEVSUPFUN	init;
-	DEVSUPFUN	init_record;
-	DEVSUPFUN	get_ioint_info;
-	DEVSUPFUN	write;
-} devsCalcoutSoft = {
-	5,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	(DEVSUPFUN)write_scalcout
+typedef struct scalcoutDSET {
+	dset		common;
+	long		(*write)(scalcoutRecord *precord);
+} scalcoutDSET;
+scalcoutDSET devsCalcoutSoft = {
+	{
+		5,
+		NULL,
+		NULL,
+		NULL,
+		NULL
+	},
+	write_scalcout
 };
 epicsExportAddress(dset,devsCalcoutSoft);
 

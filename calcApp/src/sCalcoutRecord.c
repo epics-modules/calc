@@ -133,12 +133,8 @@ rset scalcoutRSET={
 };
 
 typedef struct scalcoutDSET {
-    long       number;
-    DEVSUPFUN  dev_report;
-    DEVSUPFUN  init;
-    DEVSUPFUN  init_record;
-    DEVSUPFUN  get_ioint_info;
-    DEVSUPFUN  write;
+    dset       common;
+    long       (*write)(scalcoutRecord *precord);
 } scalcoutDSET;
 
 epicsExportAddress(rset, scalcoutRSET);
@@ -183,8 +179,6 @@ static void execOutput(scalcoutRecord *pcalc);
 static void checkLinks(scalcoutRecord *pcalc);
 static void checkLinksCallback(CALLBACK *pcallback);
 static long writeValue(scalcoutRecord *pcalc);
-
-typedef long(*typed_devsupfun_t)(void*);
 
 volatile int    sCalcoutRecordDebug = 0;
 epicsExportAddress(int, sCalcoutRecordDebug);
@@ -243,7 +237,7 @@ static long init_record(dbCommon *precord, int pass)
 		return(S_dev_noDSET);
 	}
 	/* must have write defined */
-	if ((pscalcoutDSET->number < 5) || (pscalcoutDSET->write == NULL)) {
+	if ((pscalcoutDSET->common.number < 5) || (pscalcoutDSET->write == NULL)) {
 		recGblRecordError(S_dev_missingSup,(void *)pcalc,"calcout:init_record");
 		return(S_dev_missingSup);
 	}
@@ -314,8 +308,8 @@ static long init_record(dbCommon *precord, int pass)
 		prpvt->wd_id_1_LOCK = 1;
 	}
 
-	if (pscalcoutDSET->init_record ) {
-		return ((typed_devsupfun_t)pscalcoutDSET->init_record)(pcalc);
+	if (pscalcoutDSET->common.init_record ) {
+		return pscalcoutDSET->common.init_record((struct dbCommon *)pcalc);
 	}
     return(0);
 }
@@ -1077,5 +1071,5 @@ static long writeValue(scalcoutRecord *pcalc)
         return(-1);
     }
 
-	return ((typed_devsupfun_t)pscalcoutDSET->write)(pcalc);
+	return pscalcoutDSET->write(pcalc);
 }
